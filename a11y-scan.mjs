@@ -1776,7 +1776,13 @@ async function analyzeKeyboard(page, massimo = 45, attesaMs = 120, daMisurare = 
         if (!window.__gwIdentita) { window.__gwIdentita = new WeakMap(); window.__gwIdentitaN = 0; }
         let uid = window.__gwIdentita.get(e);
         if (!uid) { uid = ++window.__gwIdentitaN; window.__gwIdentita.set(e, uid); }
-        return { target: window.__gwDescrivi(e) + (nome ? `[name="${nome}"]` : ''), testo, html: e.outerHTML.slice(0, 200), ok, copre, unicoNellaModale, mostrato, percorsoEa, uid };
+        /* Fermate consecutive ammesse sullo stesso elemento. I campi nativi di data e ora hanno parti
+           interne (giorno, mese, anno, ore, minuti, AM/PM, pulsante del calendario) che Chromium
+           percorre col Tab restando sullo stesso input: activeElement non cambia, ma il focus esce
+           dopo l'ultima parte. Con il margine di una parte (i secondi, se lo step li prevede). */
+        const PARTI = { date: 4, month: 3, week: 3, time: 5, 'datetime-local': 8 };
+        const soste = e.tagName === 'INPUT' ? (PARTI[e.type] || 1) : 1;
+        return { target: window.__gwDescrivi(e) + (nome ? `[name="${nome}"]` : ''), testo, html: e.outerHTML.slice(0, 200), ok, copre, unicoNellaModale, mostrato, percorsoEa, uid, soste };
       }, { copertoSoloSeDisegna, ignoraSentinelle });
       let f = await leggiFuoco();
       /* Una copertura puo' essere solo del momento: l'indicatore di caricamento che molte applicazioni
@@ -1813,7 +1819,8 @@ async function analyzeKeyboard(page, massimo = 45, attesaMs = 120, daMisurare = 
       }
       if (!f) { if (ordine.length || i >= 9) break; else continue; }
       const chiave = `${f.target} "${f.testo}"`;
-      if (f.uid === prec) { if (++uguali > 2) { if (!f.unicoNellaModale) trappola = f; break; } continue; }
+      // trappola: il focus resta sullo stesso elemento oltre le fermate che le sue parti interne giustificano
+      if (f.uid === prec) { if (++uguali > Math.max(2, f.soste - 1)) { if (!f.unicoNellaModale) trappola = f; break; } continue; }
       uguali = 0;
       if (visitati.has(f.uid)) break;   // giro completo
       prec = f.uid; visitati.add(f.uid); ordine.push(chiave);
