@@ -1,3 +1,13 @@
+2026-11-30  Alfonso Tatarelli <a.tatarelli@gmail.com>
+
+	* [gov-a11y]
+	Percorso da tastiera (2.1.2): i campi nativi di data e ora non sono più segnalati come trappola.
+	Chromium percorre col Tab le loro parti interne (giorno, mese, anno, ore, minuti, pulsante del
+	calendario) restando sullo stesso input, e il controllo vedeva il focus fermo dopo tre Tab
+	(falso positivo su dashboard, pagamenti, riscossioni e incassi di GovPay Console, issue 54 di
+	govpay-console). Ora le fermate ammesse sullo stesso elemento dipendono dal tipo di campo; un
+	campo data che trattiene davvero il Tab resta una trappola. Test d'integrazione per entrambi i casi.
+
 2026-11-27  Alfonso Tatarelli <a.tatarelli@gmail.com>
 
 	* [gov-a11y]
