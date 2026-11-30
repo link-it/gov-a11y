@@ -98,11 +98,21 @@
     {
       "id": "contenuti-delle-finestre-modali",
       "rule": "color-contrast",
-      "selector": "div.rich-mpnl-header, div.rich-mpnl-header span, p.legend, .rich-mpnl-body span.output-text-font-weight-bold",
-      "reason": "Barra del titolo delle finestre modali RichFaces, riga 'Note: (*) Campi obbligatori' e testo dei messaggi brevi nelle finestre ('E' necessario selezionare almeno 1 elemento'). La finestra è posizionata sopra la maschera che oscura la pagina, e axe rinuncia a determinare lo sfondo perché vede elementi sovrapposti ('bgOverlap', 'elmPartiallyObscuring'); lo sfondo effettivo è quello dichiarato sulla barra del titolo o il bianco del contenuto della finestra.",
-      "verification": "Misurato in pagina (2026-10-02) sulle finestre 'Importa Ricerche', 'Export Configurazioni', 'Selezione richiesta.' e 'Conferma Operazione': barra del titolo #ffffff su #46464e = 9,35:1 (14px grassetto); 'Note: (*) Campi obbligatori' #000000 su #ffffff = 21:1 (14px); 'E' necessario selezionare almeno 1 elemento.' #000000 su #ffffff = 21:1 (14px grassetto). Confermato dalle schermate fornite. Soglia 4,5:1.",
+      "selector": "div.rich-mpnl-header, div.rich-mpnl-header span, p.legend, .rich-mpnl-body span.output-text-font-weight-bold, .rich-mpnl-body div.form-container > p",
+      "reason": "Barra del titolo delle finestre modali RichFaces, riga 'Note: (*) Campi obbligatori' e testo dei messaggi brevi nelle finestre ('E' necessario selezionare almeno 1 elemento', la domanda di conferma del cambio di stato di un'API). La finestra è posizionata sopra la maschera che oscura la pagina, e axe rinuncia a determinare lo sfondo perché vede elementi sovrapposti ('bgOverlap', 'elmPartiallyObscuring'); lo sfondo effettivo è quello dichiarato sulla barra del titolo o il bianco del contenuto della finestra.",
+      "verification": "Misurato in pagina (2026-10-02) sulle finestre 'Importa Ricerche', 'Export Configurazioni', 'Selezione richiesta.' e 'Conferma Operazione': barra del titolo #ffffff su #46464e = 9,35:1 (14px grassetto); 'Note: (*) Campi obbligatori' #000000 su #ffffff = 21:1 (14px); 'E' necessario selezionare almeno 1 elemento.' #000000 su #ffffff = 21:1 (14px grassetto). Confermato dalle schermate fornite. Aggiunta il 2026-11-30 la domanda di conferma della finestra di cambio stato in Configurazione API ('Procedere con la disabilitazione ...?', statoToggleModalPnl): #000000 su #ffffff = 21:1, stima sullo sfondo reale della scansione Jenkins #1564 (flow modale-stato-api). Soglia 4,5:1.",
       "author": "andrea.poli@link.it",
       "expires": "2027-10-01"
+    },
+    {
+      "id": "righe-alte-dei-diagnostici",
+      "rule": "color-contrast",
+      "cause": "elmPartiallyObscuring",
+      "selector": "td[id$=':colData'] > span[id$=':outData2'], td[id$=':colMsg'] > span[id$=':outMsg2']",
+      "reason": "Data e messaggio di una riga della tabella dei diagnostici resa piu' alta delle altre da un messaggio su tre righe. axe dichiara che il testo si sovrappone in parte ad altri elementi ('elmPartiallyObscuring'), ma non ne indica nessuno: nella riga non c'e' altro che le quattro celle, prive di sfondo proprio, sulla riga bianca o #f6f6fc. E' un limite del calcolo geometrico di axe, non un'incertezza sul colore: accorciando il messaggio, cosi' che la riga torni all'altezza delle altre, axe determina lo sfondo (#ffffff) e decide. Le altre celle della stessa riga, con lo stesso colore, passano.",
+      "verification": "Riprodotto il 2026-11-30 sull'ambiente Jenkins (172.16.1.244, 1280x720) sulle transazioni TestTLSDeprecato del 28/11 11:47, le stesse della scansione #1564: diagnostici 1323159 e 1323149 ('Invio Messaggio di cooperazione ... in corso (location: ...)'), riga alta 73px. getBackgroundColor di axe: nessun nodo di sfondo, causa elmPartiallyObscuring anche con la riga al centro, in alto o in basso della vista; con il messaggio accorciato restituisce #ffffff. Colori resi: #46464e su #ffffff = 9,35:1, su #f6f6fc = 8,68:1, su #daffda (riga sotto il puntatore) = 8,59:1; nella stessa riga Funzione 9,34:1. Stima sullo sfondo reale della scansione: 8,59-9,34:1. Su 15 altre transazioni (9-25 diagnostici) axe decide sempre. Soglia 4,5:1.",
+      "author": "andrea.poli@link.it",
+      "expires": "2027-11-30"
     },
     {
       "id": "voci-delle-liste-di-trasferimento",
