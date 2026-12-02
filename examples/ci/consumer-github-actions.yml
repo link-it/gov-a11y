@@ -26,8 +26,8 @@ jobs:
           base: http://localhost:6200
           config: ci/a11y/targets.json      # la config di QUESTA app, versionata nel suo repo
           out: a11y-report
-          tags: wcag2a,wcag2aa,wcag21a,wcag21aa,wcag22aa
-          fail-on: serious
+          # tags e fail-on: omessi, valgono i defaults del targets.json (o il predefinito
+          # dello scanner, WCAG 2.2 AA + best-practice). Indicati qui, li scavalcano.
           fail-on-nameless: 'true'          # step 2: elementi interattivi senza nome
           screen-reader: 'true'             # step 3: virtual screen reader (annunci)
         env:

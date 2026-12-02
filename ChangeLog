@@ -1,3 +1,14 @@
+2026-12-02  Alfonso Tatarelli <a.tatarelli@gmail.com>
+
+	* [gov-a11y]
+	Target GovPay Console: i flussi di dettaglio aprono la prima riga sia negli elenchi a righe
+	(lnk-item-row) sia in quelli a tabella (lnk-data-table); prima quelli a tabella venivano saltati
+	(8 flussi nel run 74 della pipeline). Il target è ora identico alla copia versionata nel repo
+	govpay-console (ci/a11y/targets.json).
+	Action GitHub: tags e fail-on si passano allo scanner solo se indicati. Prima la action passava
+	sempre i suoi predefiniti (tag WCAG senza best-practice, gate serious), che scavalcavano i
+	defaults del targets.json. Aggiornato di conseguenza l'esempio examples/ci/consumer-github-actions.yml.
+
 2026-11-30  Alfonso Tatarelli <a.tatarelli@gmail.com>
 
 	* [gov-a11y]

@@ -70,137 +70,137 @@
       { "name": "about",               "path": "/about" }
     ],
 
-    "$flows": "Maschere di dettaglio/modifica raggiungibili solo cliccando una riga della lista (tutte le liste usano il componente condiviso lnk-item-list/lnk-item-row). Ogni flow: apri il primo elemento -> scansiona il dettaglio; dove esiste la modifica, apre anche quella. skipIfMissing salta il flow se la lista e' vuota (dati di test assenti).",
+    "$flows": "Maschere di dettaglio/modifica raggiungibili solo cliccando una riga della lista (vista a righe lnk-item-list/lnk-item-row oppure a tabella lnk-data-table, secondo Layout.listViewByFeature di app-config: sentinella e clic coprono entrambe). Ogni flow: apri il primo elemento -> scansiona il dettaglio; dove esiste la modifica, apre anche quella. skipIfMissing salta il flow se la lista e' vuota (dati di test assenti): in tabella la riga del messaggio 'nessun risultato' non e' cliccabile e non conta.",
     "flows": [
       {
-        "name": "pendenza-dettaglio", "start": "/pendenze", "skipIfMissing": "lnk-item-list lnk-item-row",
+        "name": "pendenza-dettaglio", "start": "/pendenze", "skipIfMissing": "lnk-item-list lnk-item-row, lnk-data-table tbody tr[role=button], lnk-data-table tbody td button",
         "sourceHint": "projects/govpay-console/src/app/features/pendenze",
         "steps": [
-          { "click": "lnk-item-list lnk-item-row .cursor-pointer", "wait": "domcontentloaded", "delayMs": 1500, "desc": "apri primo dettaglio" },
+          { "click": "lnk-item-list lnk-item-row .cursor-pointer, lnk-data-table tbody tr[role=button], lnk-data-table tbody td button", "wait": "domcontentloaded", "delayMs": 1500, "desc": "apri primo dettaglio" },
           { "scan": "pendenza-dettaglio" }
         ]
       },
       {
-        "name": "pagamento-dettaglio", "start": "/pagamenti", "skipIfMissing": "lnk-item-list lnk-item-row",
+        "name": "pagamento-dettaglio", "start": "/pagamenti", "skipIfMissing": "lnk-item-list lnk-item-row, lnk-data-table tbody tr[role=button], lnk-data-table tbody td button",
         "sourceHint": "projects/govpay-console/src/app/features/pagamenti",
         "steps": [
-          { "click": "lnk-item-list lnk-item-row .cursor-pointer", "wait": "domcontentloaded", "delayMs": 1500, "desc": "apri primo dettaglio" },
+          { "click": "lnk-item-list lnk-item-row .cursor-pointer, lnk-data-table tbody tr[role=button], lnk-data-table tbody td button", "wait": "domcontentloaded", "delayMs": 1500, "desc": "apri primo dettaglio" },
           { "scan": "pagamento-dettaglio" }
         ]
       },
       {
-        "name": "ricevuta-dettaglio", "start": "/ricevute", "skipIfMissing": "lnk-item-list lnk-item-row",
+        "name": "ricevuta-dettaglio", "start": "/ricevute", "skipIfMissing": "lnk-item-list lnk-item-row, lnk-data-table tbody tr[role=button], lnk-data-table tbody td button",
         "sourceHint": "projects/govpay-console/src/app/features/ricevute",
         "steps": [
-          { "click": "lnk-item-list lnk-item-row .cursor-pointer", "wait": "domcontentloaded", "delayMs": 1500, "desc": "apri primo dettaglio" },
+          { "click": "lnk-item-list lnk-item-row .cursor-pointer, lnk-data-table tbody tr[role=button], lnk-data-table tbody td button", "wait": "domcontentloaded", "delayMs": 1500, "desc": "apri primo dettaglio" },
           { "scan": "ricevuta-dettaglio" }
         ]
       },
       {
-        "name": "riscossione-dettaglio", "start": "/riscossioni", "skipIfMissing": "lnk-item-list lnk-item-row",
+        "name": "riscossione-dettaglio", "start": "/riscossioni", "skipIfMissing": "lnk-item-list lnk-item-row, lnk-data-table tbody tr[role=button], lnk-data-table tbody td button",
         "sourceHint": "projects/govpay-console/src/app/features/riscossioni",
         "steps": [
-          { "click": "lnk-item-list lnk-item-row .cursor-pointer", "wait": "domcontentloaded", "delayMs": 1500, "desc": "apri primo dettaglio" },
+          { "click": "lnk-item-list lnk-item-row .cursor-pointer, lnk-data-table tbody tr[role=button], lnk-data-table tbody td button", "wait": "domcontentloaded", "delayMs": 1500, "desc": "apri primo dettaglio" },
           { "scan": "riscossione-dettaglio" }
         ]
       },
       {
-        "name": "incasso-dettaglio", "start": "/incassi", "skipIfMissing": "lnk-item-list lnk-item-row",
+        "name": "incasso-dettaglio", "start": "/incassi", "skipIfMissing": "lnk-item-list lnk-item-row, lnk-data-table tbody tr[role=button], lnk-data-table tbody td button",
         "sourceHint": "projects/govpay-console/src/app/features/incassi",
         "steps": [
-          { "click": "lnk-item-list lnk-item-row .cursor-pointer", "wait": "domcontentloaded", "delayMs": 1500, "desc": "apri primo dettaglio" },
+          { "click": "lnk-item-list lnk-item-row .cursor-pointer, lnk-data-table tbody tr[role=button], lnk-data-table tbody td button", "wait": "domcontentloaded", "delayMs": 1500, "desc": "apri primo dettaglio" },
           { "scan": "incasso-dettaglio" }
         ]
       },
       {
-        "name": "rendicontazione-dettaglio", "start": "/rendicontazioni", "skipIfMissing": "lnk-item-list lnk-item-row",
+        "name": "rendicontazione-dettaglio", "start": "/rendicontazioni", "skipIfMissing": "lnk-item-list lnk-item-row, lnk-data-table tbody tr[role=button], lnk-data-table tbody td button",
         "sourceHint": "projects/govpay-console/src/app/features/rendicontazioni",
         "steps": [
-          { "click": "lnk-item-list lnk-item-row .cursor-pointer", "wait": "domcontentloaded", "delayMs": 1500, "desc": "apri primo dettaglio" },
+          { "click": "lnk-item-list lnk-item-row .cursor-pointer, lnk-data-table tbody tr[role=button], lnk-data-table tbody td button", "wait": "domcontentloaded", "delayMs": 1500, "desc": "apri primo dettaglio" },
           { "scan": "rendicontazione-dettaglio" }
         ]
       },
       {
-        "name": "giornale-evento-dettaglio", "start": "/giornale-eventi", "skipIfMissing": "lnk-item-list lnk-item-row",
+        "name": "giornale-evento-dettaglio", "start": "/giornale-eventi", "skipIfMissing": "lnk-item-list lnk-item-row, lnk-data-table tbody tr[role=button], lnk-data-table tbody td button",
         "sourceHint": "projects/govpay-console/src/app/features/giornale-eventi",
         "steps": [
-          { "click": "lnk-item-list lnk-item-row .cursor-pointer", "wait": "domcontentloaded", "delayMs": 1500, "desc": "apri primo dettaglio" },
+          { "click": "lnk-item-list lnk-item-row .cursor-pointer, lnk-data-table tbody tr[role=button], lnk-data-table tbody td button", "wait": "domcontentloaded", "delayMs": 1500, "desc": "apri primo dettaglio" },
           { "scan": "giornale-evento-dettaglio" }
         ]
       },
       {
-        "name": "tracciato-dettaglio", "start": "/tracciati", "skipIfMissing": "lnk-item-list lnk-item-row",
+        "name": "tracciato-dettaglio", "start": "/tracciati", "skipIfMissing": "lnk-item-list lnk-item-row, lnk-data-table tbody tr[role=button], lnk-data-table tbody td button",
         "sourceHint": "projects/govpay-console/src/app/features/tracciati",
         "steps": [
-          { "click": "lnk-item-list lnk-item-row .cursor-pointer", "wait": "domcontentloaded", "delayMs": 1500, "desc": "apri primo dettaglio" },
+          { "click": "lnk-item-list lnk-item-row .cursor-pointer, lnk-data-table tbody tr[role=button], lnk-data-table tbody td button", "wait": "domcontentloaded", "delayMs": 1500, "desc": "apri primo dettaglio" },
           { "scan": "tracciato-dettaglio" }
         ]
       },
       {
-        "name": "dominio-dettaglio-modifica", "start": "/domini", "skipIfMissing": "lnk-item-list lnk-item-row",
+        "name": "dominio-dettaglio-modifica", "start": "/domini", "skipIfMissing": "lnk-item-list lnk-item-row, lnk-data-table tbody tr[role=button], lnk-data-table tbody td button",
         "sourceHint": "projects/govpay-console/src/app/features/domini",
         "steps": [
-          { "click": "lnk-item-list lnk-item-row .cursor-pointer", "wait": "domcontentloaded", "delayMs": 1500, "desc": "apri primo dettaglio" },
+          { "click": "lnk-item-list lnk-item-row .cursor-pointer, lnk-data-table tbody tr[role=button], lnk-data-table tbody td button", "wait": "domcontentloaded", "delayMs": 1500, "desc": "apri primo dettaglio" },
           { "scan": "dominio-dettaglio" },
           { "clickText": "Modifica", "optional": true, "wait": "domcontentloaded", "delayMs": 1200, "desc": "apri maschera modifica" },
           { "scan": "dominio-modifica" }
         ]
       },
       {
-        "name": "tipo-pendenza-dettaglio-modifica", "start": "/tipi-pendenza", "skipIfMissing": "lnk-item-list lnk-item-row",
+        "name": "tipo-pendenza-dettaglio-modifica", "start": "/tipi-pendenza", "skipIfMissing": "lnk-item-list lnk-item-row, lnk-data-table tbody tr[role=button], lnk-data-table tbody td button",
         "sourceHint": "projects/govpay-console/src/app/features/tipi-pendenza",
         "steps": [
-          { "click": "lnk-item-list lnk-item-row .cursor-pointer", "wait": "domcontentloaded", "delayMs": 1500, "desc": "apri primo dettaglio" },
+          { "click": "lnk-item-list lnk-item-row .cursor-pointer, lnk-data-table tbody tr[role=button], lnk-data-table tbody td button", "wait": "domcontentloaded", "delayMs": 1500, "desc": "apri primo dettaglio" },
           { "scan": "tipo-pendenza-dettaglio" },
           { "clickText": "Modifica", "optional": true, "wait": "domcontentloaded", "delayMs": 1200, "desc": "apri maschera modifica" },
           { "scan": "tipo-pendenza-modifica" }
         ]
       },
       {
-        "name": "entrata-dettaglio-modifica", "start": "/entrate", "skipIfMissing": "lnk-item-list lnk-item-row",
+        "name": "entrata-dettaglio-modifica", "start": "/entrate", "skipIfMissing": "lnk-item-list lnk-item-row, lnk-data-table tbody tr[role=button], lnk-data-table tbody td button",
         "sourceHint": "projects/govpay-console/src/app/features/entrate",
         "steps": [
-          { "click": "lnk-item-list lnk-item-row .cursor-pointer", "wait": "domcontentloaded", "delayMs": 1500, "desc": "apri primo dettaglio" },
+          { "click": "lnk-item-list lnk-item-row .cursor-pointer, lnk-data-table tbody tr[role=button], lnk-data-table tbody td button", "wait": "domcontentloaded", "delayMs": 1500, "desc": "apri primo dettaglio" },
           { "scan": "entrata-dettaglio" },
           { "clickText": "Modifica", "optional": true, "wait": "domcontentloaded", "delayMs": 1200, "desc": "apri maschera modifica" },
           { "scan": "entrata-modifica" }
         ]
       },
       {
-        "name": "applicazione-dettaglio-modifica", "start": "/applicazioni", "skipIfMissing": "lnk-item-list lnk-item-row",
+        "name": "applicazione-dettaglio-modifica", "start": "/applicazioni", "skipIfMissing": "lnk-item-list lnk-item-row, lnk-data-table tbody tr[role=button], lnk-data-table tbody td button",
         "sourceHint": "projects/govpay-console/src/app/features/applicazioni",
         "steps": [
-          { "click": "lnk-item-list lnk-item-row .cursor-pointer", "wait": "domcontentloaded", "delayMs": 1500, "desc": "apri primo dettaglio" },
+          { "click": "lnk-item-list lnk-item-row .cursor-pointer, lnk-data-table tbody tr[role=button], lnk-data-table tbody td button", "wait": "domcontentloaded", "delayMs": 1500, "desc": "apri primo dettaglio" },
           { "scan": "applicazione-dettaglio" },
           { "clickText": "Modifica", "optional": true, "wait": "domcontentloaded", "delayMs": 1200, "desc": "apri maschera modifica" },
           { "scan": "applicazione-modifica" }
         ]
       },
       {
-        "name": "operatore-dettaglio-modifica", "start": "/operatori", "skipIfMissing": "lnk-item-list lnk-item-row",
+        "name": "operatore-dettaglio-modifica", "start": "/operatori", "skipIfMissing": "lnk-item-list lnk-item-row, lnk-data-table tbody tr[role=button], lnk-data-table tbody td button",
         "sourceHint": "projects/govpay-console/src/app/features/operatori",
         "steps": [
-          { "click": "lnk-item-list lnk-item-row .cursor-pointer", "wait": "domcontentloaded", "delayMs": 1500, "desc": "apri primo dettaglio" },
+          { "click": "lnk-item-list lnk-item-row .cursor-pointer, lnk-data-table tbody tr[role=button], lnk-data-table tbody td button", "wait": "domcontentloaded", "delayMs": 1500, "desc": "apri primo dettaglio" },
           { "scan": "operatore-dettaglio" },
           { "clickText": "Modifica", "optional": true, "wait": "domcontentloaded", "delayMs": 1200, "desc": "apri maschera modifica" },
           { "scan": "operatore-modifica" }
         ]
       },
       {
-        "name": "ruolo-dettaglio-modifica", "start": "/ruoli", "skipIfMissing": "lnk-item-list lnk-item-row",
+        "name": "ruolo-dettaglio-modifica", "start": "/ruoli", "skipIfMissing": "lnk-item-list lnk-item-row, lnk-data-table tbody tr[role=button], lnk-data-table tbody td button",
         "sourceHint": "projects/govpay-console/src/app/features/ruoli",
         "steps": [
-          { "click": "lnk-item-list lnk-item-row .cursor-pointer", "wait": "domcontentloaded", "delayMs": 1500, "desc": "apri primo dettaglio" },
+          { "click": "lnk-item-list lnk-item-row .cursor-pointer, lnk-data-table tbody tr[role=button], lnk-data-table tbody td button", "wait": "domcontentloaded", "delayMs": 1500, "desc": "apri primo dettaglio" },
           { "scan": "ruolo-dettaglio" },
           { "clickText": "Modifica", "optional": true, "wait": "domcontentloaded", "delayMs": 1200, "desc": "apri maschera modifica" },
           { "scan": "ruolo-modifica" }
         ]
       },
       {
-        "name": "intermediario-dettaglio-modifica", "start": "/intermediari", "skipIfMissing": "lnk-item-list lnk-item-row",
+        "name": "intermediario-dettaglio-modifica", "start": "/intermediari", "skipIfMissing": "lnk-item-list lnk-item-row, lnk-data-table tbody tr[role=button], lnk-data-table tbody td button",
         "sourceHint": "projects/govpay-console/src/app/features/intermediari",
         "steps": [
-          { "click": "lnk-item-list lnk-item-row .cursor-pointer", "wait": "domcontentloaded", "delayMs": 1500, "desc": "apri primo dettaglio" },
+          { "click": "lnk-item-list lnk-item-row .cursor-pointer, lnk-data-table tbody tr[role=button], lnk-data-table tbody td button", "wait": "domcontentloaded", "delayMs": 1500, "desc": "apri primo dettaglio" },
           { "scan": "intermediario-dettaglio" },
           { "clickText": "Modifica", "optional": true, "wait": "domcontentloaded", "delayMs": 1200, "desc": "apri maschera modifica" },
           { "scan": "intermediario-modifica" }

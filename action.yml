@@ -26,13 +26,13 @@ inputs:
     required: false
     default: 'a11y-report'
   tags:
-    description: 'Tag WCAG axe (CSV).'
+    description: 'Tag axe (CSV). Vuoto: valgono i defaults del targets.json, altrimenti il predefinito dello scanner (WCAG 2.2 AA + best-practice).'
     required: false
-    default: 'wcag2a,wcag2aa,wcag21a,wcag21aa,wcag22aa'
+    default: ''
   fail-on:
-    description: 'Gate axe: fallisci se esistono violazioni >= gravità (critical|serious|moderate|minor|none).'
+    description: 'Gate axe: fallisci se esistono violazioni >= gravità (critical|serious|moderate|minor|none). Vuoto: defaults del targets.json, altrimenti serious.'
     required: false
-    default: 'serious'
+    default: ''
   fail-on-nameless:
     description: 'Gate a11y-tree: fallisci se esistono elementi interattivi senza nome accessibile.'
     required: false
@@ -78,7 +78,10 @@ runs:
     - name: Esegui audit accessibilita'
       shell: bash
       run: |
-        ARGS=(--base "${{ inputs.base }}" --config "$GITHUB_WORKSPACE/${{ inputs.config }}" --out "$GITHUB_WORKSPACE/${{ inputs.out }}" --tags "${{ inputs.tags }}" --fail-on "${{ inputs.fail-on }}")
+        ARGS=(--base "${{ inputs.base }}" --config "$GITHUB_WORKSPACE/${{ inputs.config }}" --out "$GITHUB_WORKSPACE/${{ inputs.out }}")
+        # tags e fail-on solo se indicati: il CLI vince sui defaults del targets.json.
+        [ -n "${{ inputs.tags }}" ] && ARGS+=(--tags "${{ inputs.tags }}")
+        [ -n "${{ inputs.fail-on }}" ] && ARGS+=(--fail-on "${{ inputs.fail-on }}")
         [ "${{ inputs.fail-on-nameless }}" = "true" ] && ARGS+=(--fail-on-nameless)
         [ "${{ inputs.screen-reader }}" = "true" ] && ARGS+=(--screen-reader)
         [ "${{ inputs.lighthouse }}" = "true" ] && ARGS+=(--lighthouse)
