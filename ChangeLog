@@ -1,3 +1,12 @@
+2026-12-17  Alfonso Tatarelli <a.tatarelli@gmail.com>
+
+	* [gov-a11y]
+	Target GovCat 2.5.2 (targets/govcat/targets.govcat-2.5.2.json), il 2.5.1 resta per la 2.5.1:
+	gestione organizzazione in sezioni (Utenti con filtro Da gestire, Domini, Audit), "Gestione" e
+	"Configura" come pulsanti fuori dal menu, dettaglio del gruppo al posto della dialog, Audit
+	globale con ricerca e dettaglio dell'operazione (non si ripete per ogni oggetto), nuove pagine
+	/gruppi/new, /registro-operazioni e /miei-domini (flusso opzionale, solo referenti di dominio).
+
 2026-12-02  Alfonso Tatarelli <a.tatarelli@gmail.com>
 
 	* [gov-a11y]
