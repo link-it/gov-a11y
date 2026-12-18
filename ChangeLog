@@ -10,9 +10,11 @@
 	contrasti da verificare che la stima misura conformi su tutto lo sfondo passano fra i confermati,
 	con la misura nel report. Testo troncato (1.4.12): ignorati i testi fuori dal documento (link
 	"salta al contenuto") e conta solo l'asse che nasconde (liste a scorrimento verticale). XPath di
-	IBM con radice /html[2] riportati a /html[1]. Registro dei falsi positivi di GovCat: 8 voci IBM
-	motivate (tipografia fluida, tastiera di fasi e ng-select, checkbox indipendenti, pulsanti con
-	icona, moduli in sola lettura, aree di testo con label for).
+	IBM con radice /html[2] riportati a /html[1]. Registro dei falsi positivi della 2.5.2
+	(targets/govcat/falsePositives.govcat-2.5.2.json), separato da quello della 2.5.1 perché le voci
+	nuove sono verificate sul codice della 2.5.2: le tre voci della 2.5.1 e 8 voci IBM motivate
+	(tipografia fluida, tastiera di fasi e ng-select, checkbox indipendenti, pulsanti con icona,
+	moduli in sola lettura, aree di testo con label for).
 
 2026-12-17  Alfonso Tatarelli <a.tatarelli@gmail.com>
 

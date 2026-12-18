@@ -8,7 +8,7 @@
     "lighthouse": true,
     "equalAccess": true,
     "showIncomplete": true,
-    "falsePositives": "falsePositives.govcat.json",
+    "falsePositives": "falsePositives.govcat-2.5.2.json",
     "mouseOnly": true,
     "failOnMouseOnly": true,
     "mouseOnlyIgnore": "lnk-card .card-image, app-servizi-group-list-card .group-list-card-image, ngx-charts-legend .legend-entry, ngx-charts-legend .legend-label-color",
