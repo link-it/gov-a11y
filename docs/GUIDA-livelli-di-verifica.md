@@ -134,7 +134,7 @@ larghezza della finestra, la spaziatura del testo, il focus.
 | Controllo | Criterio | Come |
 |---|---|---|
 | `reflow` | 1.4.10 Reflow | finestra a 320px: il documento non deve essere più largo; segnala gli elementi che sbordano |
-| `textSpacing` | 1.4.12 Text Spacing | spaziature aumentate via CSS: nessun testo che entrava nel suo contenitore (`overflow: hidden`, ellissi) deve venire tagliato. Si confronta con la spaziatura normale: un testo **già** troncato prima è un caso da verificare (`gova11y-text-truncated`, con screenshot, derogabile nel registro), non una violazione; i testi nascosti di proposito (per screen reader, sostituiti da un'icona) si riconoscono dallo stile e si ignorano |
+| `textSpacing` | 1.4.12 Text Spacing | spaziature aumentate via CSS: nessun testo che entrava nel suo contenitore (`overflow: hidden`, ellissi) deve venire tagliato. Si confronta con la spaziatura normale: un testo **già** troncato prima è un caso da verificare (`gova11y-text-truncated`, con screenshot, derogabile nel registro), non una violazione; i testi nascosti di proposito (per screen reader, sostituiti da un'icona, spostati fuori dal documento a sinistra o in alto come il link "salta al contenuto") si riconoscono dallo stile e si ignorano. Conta solo l'asse che nasconde: una lista con `overflow-x: hidden` e `overflow-y: auto` non taglia il testo che esce in basso, perché ci si arriva scorrendo |
 | `keyboardWalk` | 2.4.7, 2.4.11, 2.1.2 | tasto Tab dall'inizio della vista, o dalla finestra modale aperta: indicatore del focus (outline, box-shadow o cambio d'aspetto dell'elemento o dei due contenitori più vicini; con `keyboardWalkWidgetFocus` anche più in alto, fino al componente che marca il proprio fuoco con una classe, come `ng-select-focused`, gli elementi del contenitore di un comando trasparente steso sopra un pulsante, come l'input file invisibile, e l'icona dentro un comando piccolo), focus nascosto del tutto da un elemento visibile (con `keyboardWalkObscuredPaintOnly` solo da un elemento che in quel punto disegna qualcosa: non conta un contenitore vuoto e senza sfondo), focus bloccato (con `keyboardWalkIgnoreFocusGuards` le sentinelle delle trappole di focus non contano come comandi della finestra); registra l'ordine di focus |
 | `languageParts` | 3.1.2 Language of Parts | espressioni dichiarate dal target, per lingua: testo in una lingua dentro una parte di pagina dichiarata in un'altra |
 
@@ -273,6 +273,11 @@ visibile.
   Non decide nulla e non tocca il gate; è il punto di partenza della verifica manuale e la misura da
   citare in un falso positivo (vedi [GUIDA-falsi-positivi.md](GUIDA-falsi-positivi.md)). Nel report:
   accanto all'occorrenza e in una tabella per componente; in `summary.json`: `stimaContrasti`.
+  Con `contrastEstimateConfirms` (spenta di default) i casi da verificare di contrasto stimati
+  *sopra soglia* su tutto lo sfondo escono dai "da verificare" di axe e del secondo motore e passano
+  fra i confermati dalla stima, con la misura, nel report della vista (`contrastConfirmed` per vista e
+  `contrastConfirmedTotal` in `summary.json`). Gli esiti *in parte*, *sotto soglia* e non stimabili
+  restano da verificare; le violazioni e il gate non cambiano.
 - **Errori sistematici**: la stessa regola sullo stesso componente in più viste. Il componente si
   riconosce dal selettore, ripulito di ciò che cambia da una vista all'altra (attributi di
   incapsulamento di Angular, posizione fra i fratelli). È un difetto del modello di pagina, da

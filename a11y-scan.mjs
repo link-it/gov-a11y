@@ -367,6 +367,14 @@ let DO_EA = false, DO_SCREENSHOT = true, SCREENSHOT_MAX = 20;
    numero e non da zero (vedi stimaContrasti). */
 const CLI_CONTRASTO = cliOnOff('contrast-estimate');
 let DO_CONTRASTO = true, CONTRASTO_MAX = 40;
+/* Contrasti da verificare chiusi dalla stima: predefinita SPENTA, perché cambia i conteggi dei target
+   già in scansione. Un caso di contrasto che il motore non ha deciso (axe color-contrast, IBM
+   text_contrast_sufficient fra i da verificare) esce dai "da verificare" solo se la stima sui pixel
+   lo misura conforme su tutto il suo sfondo; resta nel report, fra i confermati dalla stima, con la
+   misura. Le stime "parziale", "non conforme" e "non stimabile" restano da verificare. Non tocca
+   le violazioni né il gate. */
+const CLI_CONTRASTO_CONFERMA = cliOnOff('contrast-estimate-confirms');
+let DO_CONTRASTO_CONFERMA = false;
 /* Casi da verificare di IBM sul fuoco, confermati dal percorso col Tab: predefinita ACCESA, ma ha
    effetto solo dove sono attivi sia il secondo motore sia il percorso col Tab (entrambi spenti di
    default). IBM chiede di confermare a mano che il fuoco si veda, non sia coperto, renda visibile
@@ -430,6 +438,7 @@ function applyTargetParams(target) {
   DO_CONTRASTO = resolveParam(CLI_CONTRASTO, target, 'contrastEstimate', true) !== false;
   DO_EA_TAB = resolveParam(CLI_EA_TAB, target, 'equalAccessKeyboardConfirm', true) !== false;
   CONTRASTO_MAX = parseInt(resolveParam(undefined, target, 'contrastEstimateMax', 40), 10) || 40;
+  DO_CONTRASTO_CONFERMA = resolveParam(CLI_CONTRASTO_CONFERMA, target, 'contrastEstimateConfirms', false) === true;
   NO_FLOWS = !!resolveParam(CLI_FLOWS_OFF, target, 'noFlows', false);
   INSECURE = asInsecure(resolveParam(args.insecure, target, 'insecure', undefined));
   LOCALE = resolveParam(typeof args.locale === 'string' ? args.locale : undefined, target, 'locale', null);
@@ -1552,6 +1561,10 @@ async function analyzeTextSpacing(page) {
       if (b.width <= 1 || b.height <= 1) return true;
       if (/^rect\(\s*0(px)?[\s,]+0(px)?[\s,]+0(px)?[\s,]+0(px)?\s*\)$/.test(cs.clip)) return true;
       if (/^inset\(\s*(50|100)%/.test(cs.clipPath || '')) return true;
+      // Fuori dal documento a sinistra o in alto (es. il link "salta al contenuto" finché non riceve il
+      // focus): nessuno scorrimento ci arriva, quindi è nascosto di proposito. Coordinate del documento,
+      // non della finestra: un testo sopra la parte già scorsa resta raggiungibile.
+      if (b.right + window.scrollX <= 0 || b.bottom + window.scrollY <= 0) return true;
       return Math.abs(parseFloat(cs.textIndent) || 0) >= 999;   // testo spostato fuori dal riquadro (icona)
     };
     // Nodi di testo che si leggono: non il contenuto di style e script (un contenitore puo' includerli).
@@ -1564,15 +1577,20 @@ async function analyzeTextSpacing(page) {
     // Tagliato: il contenitore nasconde cio' che esce e almeno un testo finisce fuori dalla sua area
     // visibile. Non basta che il contenuto sia piu' grande (margini o spazio vuoto non tolgono testo);
     // con text-overflow:ellipsis il testo occupa comunque tutta la sua lunghezza, quindi esce anch'esso.
+    // Conta solo l'asse che nasconde: un contenitore con overflow-x:hidden e overflow-y:auto (lista a
+    // scorrimento) non perde il testo che esce in basso, perché ci si arriva scorrendo.
     const tagliato = e => {
       const cs = getComputedStyle(e);
-      const nasconde = cs.overflow === 'hidden' || cs.overflowX === 'hidden' || cs.overflowY === 'hidden' || cs.textOverflow === 'ellipsis';
-      if (!nasconde || (e.scrollWidth <= e.clientWidth + 2 && e.scrollHeight <= e.clientHeight + 2)) return false;
+      const nascosto = v => v === 'hidden' || v === 'clip';
+      const nascondeX = nascosto(cs.overflowX) || cs.textOverflow === 'ellipsis';
+      const nascondeY = nascosto(cs.overflowY);
+      if (!(nascondeX && e.scrollWidth > e.clientWidth + 2) && !(nascondeY && e.scrollHeight > e.clientHeight + 2)) return false;
       const b = e.getBoundingClientRect();
       const sx = b.left + e.clientLeft, sy = b.top + e.clientTop, dx = sx + e.clientWidth, gy = sy + e.clientHeight;
       const r = document.createRange();
       return nodiDiTesto(e).some(n => { r.selectNodeContents(n);
-        return [...r.getClientRects()].some(t => t.width > 0 && (t.right > dx + 2 || t.bottom > gy + 2 || t.left < sx - 2 || t.top < sy - 2)); });
+        return [...r.getClientRects()].some(t => t.width > 0 && (
+          (nascondeX && (t.right > dx + 2 || t.left < sx - 2)) || (nascondeY && (t.bottom > gy + 2 || t.top < sy - 2)))); });
     };
     const candidati = [...document.querySelectorAll('body *')].filter(e =>
       e.offsetParent && e.children.length <= 3 && testoDi(e) && !nascostoDiProposito(e, getComputedStyle(e)));
@@ -1928,9 +1946,13 @@ async function runEqualAccess(page, include) {
     }
     const radice = (include && document.querySelector(include)) || document;
     const esito = await checker.check(radice, [ruleset]);
+    /* Dopo alcune navigazioni nella stessa scheda il motore numera la radice /html[2]: un documento
+       ha una sola radice, quindi il primo passo si riporta a /html[1], altrimenti l'XPath non trova
+       l'elemento (registro dei falsi positivi, screenshot, stima del contrasto, conferme del Tab). */
+    const percorso = x => (x.path && x.path.dom ? x.path.dom.replace(/^\/html\[\d+\]/, '/html[1]') : null);
     const voce = x => ({
       regola: x.ruleId, motivo: x.reasonId, messaggio: x.message,
-      snippet: String(x.snippet || '').slice(0, 300), xpath: (x.path && x.path.dom) || null,
+      snippet: String(x.snippet || '').slice(0, 300), xpath: percorso(x),
       wcag: criteri[x.ruleId] || [],
     });
     /* Con equalAccessIgnoreInert. Il motore valuta anche il contenuto inerte (attributo inert, es. lo sfondo di una finestra
@@ -1947,7 +1969,7 @@ async function runEqualAccess(page, include) {
     const violazioni = [], daVerificare = [];
     for (const x of esito.results) {
       if (x.value[0] !== 'VIOLATION') continue;
-      if (scartaInerti && inerte(x.path && x.path.dom)) continue;
+      if (scartaInerti && inerte(percorso(x))) continue;
       if (x.value[1] === 'FAIL') violazioni.push(voce(x));
       else if (x.value[1] === 'POTENTIAL') daVerificare.push(voce(x));
     }
@@ -2209,6 +2231,33 @@ async function stimaContrasti(page, nodi) {
   return [...new Set(perId.values())];
 }
 
+/* Casi di contrasto da verificare che la stima misura conformi su tutto lo sfondo (vedi
+   DO_CONTRASTO_CONFERMA): escono dai "da verificare" di axe e di IBM e passano fra i confermati, con
+   il motore, la regola e la misura. Funzione pura: non tocca gli argomenti. */
+function confermaDallaStima(incomplete, equalAccess) {
+  const conforme = n => !!n.contrasto && !n.contrasto.errore && n.contrasto.esito === 'conforme';
+  const confermati = [];
+  const restanti = (incomplete || []).map(v => {
+    if (!REGOLE_CONTRASTO.has(v.id)) return v;
+    const nodi = (v.nodes || []).filter(n => {
+      if (!conforme(n)) return true;
+      confermati.push({ motore: 'axe', regola: v.id, target: n.target, html: n.html, contrasto: n.contrasto });
+      return false;
+    });
+    return { ...v, nodes: nodi };
+  }).filter(v => (v.nodes || []).length);
+  let ea = equalAccess;
+  if (equalAccess) {
+    const daVerificare = equalAccess.daVerificare.filter(x => {
+      if (!REGOLE_CONTRASTO.has(x.regola) || !conforme(x)) return true;
+      confermati.push({ motore: 'IBM', regola: x.regola, xpath: x.xpath, html: x.snippet, contrasto: x.contrasto });
+      return false;
+    });
+    ea = { ...equalAccess, daVerificare };
+  }
+  return { incomplete: restanti, equalAccess: ea, confermati };
+}
+
 /* Le stime raggruppate per componente su tutta la scansione: il colore da cambiare (o il falso
    positivo da dichiarare) e' uno per componente, non uno per vista. Lo stesso elemento visto da
    tutti e due i motori conta una volta. */
@@ -2219,6 +2268,7 @@ function contrastiPerComponente(results) {
     const nodi = [
       ...(pr.incomplete || []).filter(v => REGOLE_CONTRASTO.has(v.id)).flatMap(v => (v.nodes || []).map(n => ['axe', n])),
       ...[...(pr.equalAccess?.violazioni || []), ...(pr.equalAccess?.daVerificare || [])].filter(x => REGOLE_CONTRASTO.has(x.regola)).map(x => ['IBM', x]),
+      ...(pr.confermatiDaContrasto || []).map(x => [x.motore, x]),
     ];
     for (const [motore, n] of nodi) {
       const c = n.contrasto;
@@ -2395,7 +2445,7 @@ async function recordScan(browser, page, target, name, pageResults, sourceHint, 
   let tabOrder = null;
   if (DO_REFLOW) aggiuntive.push(...(await misura('reflow', () => prova('reflow', () => analyzeReflow(page))) || []));
   // spaziatura del testo: le violazioni con le altre; i testi gia' troncati fra i casi da verificare (piu' sotto)
-  let troncati = [];
+  let troncati = [], confermatiDaContrasto = [];
   if (DO_TEXT_SPACING) {
     const ts = await misura('textSpacing', () => prova('textSpacing', () => analyzeTextSpacing(page)));
     if (ts) { aggiuntive.push(...ts.violazioni); troncati = ts.daVerificare; }
@@ -2438,6 +2488,13 @@ async function recordScan(browser, page, target, name, pageResults, sourceHint, 
       CONTROLLI_USATI.add('contrastEstimate');
       const conta = e => stime.filter(s => (s.errore ? 'non stimabile' : s.esito) === e).length;
       console.log(`    [contrasto] stima sullo sfondo reale di ${stime.length} testi: ${conta('non conforme')} sotto soglia, ${conta('parziale')} in parte, ${conta('conforme')} conformi${conta('non stimabile') ? `, ${conta('non stimabile')} non stimabili` : ''}`);
+      if (DO_CONTRASTO_CONFERMA) {
+        const c = confermaDallaStima(incomplete, equalAccess);
+        incomplete = c.incomplete;
+        if (equalAccess) equalAccess = c.equalAccess;
+        confermatiDaContrasto = c.confermati;
+        if (c.confermati.length) { const n = c.confermati.length; console.log(`    [contrasto] ${n} ${n === 1 ? 'caso' : 'casi'} da verificare ${n === 1 ? 'chiuso' : 'chiusi'} dalla stima (conformi su tutto lo sfondo)`); }
+      }
     }
   }
   if (DO_SCREENSHOT) {
@@ -2453,7 +2510,7 @@ async function recordScan(browser, page, target, name, pageResults, sourceHint, 
   }
   pageResults.push({
     target: target.key, targetName: target.name, sourceHint: sourceHint || target.sourceHint,
-    name, url, violations: r.violations, incomplete, falsePositives: derogati, lhScore, lhEscluso, lhMotivo, lhNota, axTree, soloMouse, ariaSnapshot, sr, vuota, httpStatus, erroreHttp, tabOrder, equalAccess,
+    name, url, violations: r.violations, incomplete, confermatiDaContrasto, falsePositives: derogati, lhScore, lhEscluso, lhMotivo, lhNota, axTree, soloMouse, ariaSnapshot, sr, vuota, httpStatus, erroreHttp, tabOrder, equalAccess,
     controlliNonEseguiti: nonEseguiti, controlliEseguiti: eseguiti,
     tempi: { inizio: t0 - TEMPI.avvio, primaDellaVista, totale: performance.now() - t0, fasi },
   });
@@ -4084,7 +4141,7 @@ function writeSummaryAndHtml(results, ariaFiles = {}) {
   const WCAG = wcagVerificato(TAG_USATI);
   const app = appLabel(results);
   const perTarget = {};
-  const summary = { base: BASE, app, generatedFrom: 'gov-a11y', productVersion: PRODUCT_VERSION, tags: [...TAG_USATI], failOn: FAIL_ON, failOnNameless: FAIL_ON_NAMELESS, failOnMouseOnly: FAIL_ON_MOUSE_ONLY, failOnEmpty: FAIL_ON_EMPTY, failOnHttpError: FAIL_ON_HTTP_ERROR, failOnSkipped: FAIL_ON_SKIPPED, failOnScreenReader: FAIL_ON_SCREEN_READER, failOnEqualAccess: FAIL_ON_EQUAL_ACCESS, minScore: MIN_SCORE, screenReader: DO_SR, lighthouseEnabled: DO_LH, coverage: COVERAGE, pages: [], totals: { critical: 0, serious: 0, moderate: 0, minor: 0 }, namelessTotal: 0, mouseOnlyTotal: 0, incompleteTotal: 0, falsePositivesTotal: 0, falsePositives: [], srRoleOnlyTotal: 0, emptyViews: [], httpErrorViews: [], lighthouse: [],
+  const summary = { base: BASE, app, generatedFrom: 'gov-a11y', productVersion: PRODUCT_VERSION, tags: [...TAG_USATI], failOn: FAIL_ON, failOnNameless: FAIL_ON_NAMELESS, failOnMouseOnly: FAIL_ON_MOUSE_ONLY, failOnEmpty: FAIL_ON_EMPTY, failOnHttpError: FAIL_ON_HTTP_ERROR, failOnSkipped: FAIL_ON_SKIPPED, failOnScreenReader: FAIL_ON_SCREEN_READER, failOnEqualAccess: FAIL_ON_EQUAL_ACCESS, minScore: MIN_SCORE, screenReader: DO_SR, lighthouseEnabled: DO_LH, coverage: COVERAGE, pages: [], totals: { critical: 0, serious: 0, moderate: 0, minor: 0 }, namelessTotal: 0, mouseOnlyTotal: 0, incompleteTotal: 0, contrastConfirmedTotal: 0, falsePositivesTotal: 0, falsePositives: [], srRoleOnlyTotal: 0, emptyViews: [], httpErrorViews: [], lighthouse: [],
     equalAccess: DO_EA ? { motore: 'IBM Equal Access (accessibility-checker-engine)', versione: moduleVersion('accessibility-checker-engine'), regole: EA_RULESET, violazioni: 0, daVerificare: 0, confermatiDaTab: 0 } : null,
     perimetro: [...PERIMETRO], erroriSistematici: [], confrontoMotori: null, stimaContrasti: null };
   for (const pr of results) {
@@ -4096,12 +4153,14 @@ function writeSummaryAndHtml(results, ariaFiles = {}) {
     summary.mouseOnlyTotal += soloMouse;
     const incNodes = (pr.incomplete || []).reduce((n, v) => n + v.nodes.length, 0);
     summary.incompleteTotal += incNodes;
+    const confermatiContrasto = (pr.confermatiDaContrasto || []).length;
+    summary.contrastConfirmedTotal += confermatiContrasto;
     summary.falsePositivesTotal += (pr.falsePositives || []).length;
     const srRoleOnly = pr.sr ? pr.sr.roleOnly.length : 0;
     summary.srRoleOnlyTotal += srRoleOnly;
     const ea = pr.equalAccess ? { violazioni: pr.equalAccess.violazioni.length, daVerificare: pr.equalAccess.daVerificare.length, confermatiDaTab: (pr.equalAccess.confermatiDaTab || []).length } : null;
     if (ea && summary.equalAccess) { summary.equalAccess.violazioni += ea.violazioni; summary.equalAccess.daVerificare += ea.daVerificare; summary.equalAccess.confermatiDaTab += ea.confermatiDaTab; }
-    summary.pages.push({ target: pr.targetName, name: pr.name, url: pr.url, counts: c, incomplete: incNodes, lhScore: pr.lhScore, ...(pr.lhNota ? { lhNota: pr.lhNota } : {}), lhEscluso: !!pr.lhEscluso, namelessInteractive: nameless, mouseOnly: soloMouse, srStops: pr.sr ? pr.sr.stops : null, srRoleOnly, vuota: !!pr.vuota, httpStatus: pr.httpStatus ?? null, equalAccess: ea, ariaTree: ariaFiles[results.indexOf(pr)] || null });
+    summary.pages.push({ target: pr.targetName, name: pr.name, url: pr.url, counts: c, incomplete: incNodes, contrastConfirmed: confermatiContrasto, lhScore: pr.lhScore, ...(pr.lhNota ? { lhNota: pr.lhNota } : {}), lhEscluso: !!pr.lhEscluso, namelessInteractive: nameless, mouseOnly: soloMouse, srStops: pr.sr ? pr.sr.stops : null, srRoleOnly, vuota: !!pr.vuota, httpStatus: pr.httpStatus ?? null, equalAccess: ea, ariaTree: ariaFiles[results.indexOf(pr)] || null });
     if (pr.vuota) summary.emptyViews.push({ target: pr.targetName, name: pr.name, url: pr.url });
     if (pr.erroreHttp) summary.httpErrorViews.push({ target: pr.targetName, name: pr.name, url: pr.url, status: pr.httpStatus });
     if (pr.lhScore != null) summary.lighthouse.push({ url: pr.url, score: pr.lhScore });
@@ -4259,6 +4318,13 @@ ${g.righe.join('\n')}
       const irows = incomplete.map(v => `<li><code>${esc(v.id)}</code> — ${esc(v.help)} <b>(${v.nodes.length})</b>${criteriWcag(v.tags).length ? ` <small>WCAG ${criteriWcag(v.tags).map(fmtCriterio).map(esc).join(', ')}</small>` : ''}
         <ul class="nodes">${v.nodes.map(nodoHtml).join('\n')}</ul></li>`).join('\n');
       incBlock = `<details><summary><span class="mod">da verificare</span> ${incomplete.reduce((n, v) => n + v.nodes.length, 0)} elementi che axe non ha deciso (sfondi calcolati/gradienti): NON sono un pass, verifica manuale</summary><ul class="nodes">${irows}</ul></details>`;
+    }
+    /* I contrasti chiusi dalla stima restano consultabili, con la misura: chi verifica puo' rifarla. */
+    const confermatiContrasto = pr.confermatiDaContrasto || [];
+    if (SHOW_INCOMPLETE && confermatiContrasto.length) {
+      incBlock += `<details><summary><span class="ok">contrasto</span> ${confermatiContrasto.length} da verificare chiusi dalla stima sullo sfondo reale
+        <small>— testi misurati conformi su tutto lo sfondo: non servono verifiche manuali</small></summary><ul class="nodes">${confermatiContrasto.map(x => `<li><span class="ok">confermato</span> ${esc(x.motore)} <code>${esc(x.regola)}</code>
+          <pre>${esc(x.html || '')}</pre><div class="fs">${esc(x.xpath || (Array.isArray(x.target) ? x.target.join(' ') : ''))}</div>${stimaHtml(x.contrasto)}</li>`).join('\n')}</ul></details>`;
     }
     let eaBlock = '';
     const confermatiDaTab = pr.equalAccess?.confermatiDaTab || [];
@@ -4703,7 +4769,7 @@ export {
   summarizeImpacts, fmtCounts, xmlEscape, appLabel, wcagVerificato, buildCoverage,
   criteriWcag, rifEn, fmtCriterio, selettoreComponente, erroriSistematici, confrontoMotori, espandiEnv, PERIMETRO,
   runEqualAccess, fotografaOccorrenze,
-  decodificaPng, rapportoContrasto, valutaContrasto, contrastiPerComponente, stimaContrasti, chiaveOccorrenza,
+  decodificaPng, rapportoContrasto, valutaContrasto, contrastiPerComponente, confermaDallaStima, stimaContrasti, chiaveOccorrenza,
   // browser
   harvestLinks, recordScan, confermaDalTab, REGOLE_CONFERMATE_DAL_TAB, runStep, caricaScript, selectOption, analyzeReflow, analyzeTextSpacing, analyzeKeyboard, analyzeLanguageParts, violazioniDaProblemi, applyWait, runFlows, recurseFollow, login, postLogin, scan, runLighthouse, lhPreparaSessione, lhStessaVista,
   // reporters + gate
