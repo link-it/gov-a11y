@@ -45,10 +45,7 @@
       { "name": "dashboard",           "path": "/dashboard" },
       { "name": "pendenze",            "path": "/pendenze" },
       { "name": "ricevute",            "path": "/ricevute" },
-      { "name": "pagamenti",           "path": "/pagamenti" },
-      { "name": "riscossioni",         "path": "/riscossioni" },
       { "name": "rendicontazioni",     "path": "/rendicontazioni" },
-      { "name": "incassi",             "path": "/incassi" },
       { "name": "giornale-eventi",     "path": "/giornale-eventi" },
       { "name": "tracciati",           "path": "/tracciati" },
       { "name": "domini",              "path": "/domini" },
@@ -81,35 +78,11 @@
         ]
       },
       {
-        "name": "pagamento-dettaglio", "start": "/pagamenti", "skipIfMissing": "lnk-item-list lnk-item-row, lnk-data-table tbody tr[role=button], lnk-data-table tbody td button",
-        "sourceHint": "projects/govpay-console/src/app/features/pagamenti",
-        "steps": [
-          { "click": "lnk-item-list lnk-item-row .cursor-pointer, lnk-data-table tbody tr[role=button], lnk-data-table tbody td button", "wait": "domcontentloaded", "delayMs": 1500, "desc": "apri primo dettaglio" },
-          { "scan": "pagamento-dettaglio" }
-        ]
-      },
-      {
         "name": "ricevuta-dettaglio", "start": "/ricevute", "skipIfMissing": "lnk-item-list lnk-item-row, lnk-data-table tbody tr[role=button], lnk-data-table tbody td button",
         "sourceHint": "projects/govpay-console/src/app/features/ricevute",
         "steps": [
           { "click": "lnk-item-list lnk-item-row .cursor-pointer, lnk-data-table tbody tr[role=button], lnk-data-table tbody td button", "wait": "domcontentloaded", "delayMs": 1500, "desc": "apri primo dettaglio" },
           { "scan": "ricevuta-dettaglio" }
-        ]
-      },
-      {
-        "name": "riscossione-dettaglio", "start": "/riscossioni", "skipIfMissing": "lnk-item-list lnk-item-row, lnk-data-table tbody tr[role=button], lnk-data-table tbody td button",
-        "sourceHint": "projects/govpay-console/src/app/features/riscossioni",
-        "steps": [
-          { "click": "lnk-item-list lnk-item-row .cursor-pointer, lnk-data-table tbody tr[role=button], lnk-data-table tbody td button", "wait": "domcontentloaded", "delayMs": 1500, "desc": "apri primo dettaglio" },
-          { "scan": "riscossione-dettaglio" }
-        ]
-      },
-      {
-        "name": "incasso-dettaglio", "start": "/incassi", "skipIfMissing": "lnk-item-list lnk-item-row, lnk-data-table tbody tr[role=button], lnk-data-table tbody td button",
-        "sourceHint": "projects/govpay-console/src/app/features/incassi",
-        "steps": [
-          { "click": "lnk-item-list lnk-item-row .cursor-pointer, lnk-data-table tbody tr[role=button], lnk-data-table tbody td button", "wait": "domcontentloaded", "delayMs": 1500, "desc": "apri primo dettaglio" },
-          { "scan": "incasso-dettaglio" }
         ]
       },
       {
