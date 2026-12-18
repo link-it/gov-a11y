@@ -146,6 +146,7 @@ La CLI ha sempre la **precedenza** sulla config. Ordine di risoluzione:
 | `--screen-reader` | flag | off | Esegue il virtual screen reader (annunci) su ogni vista |
 | `--equal-access` | flag | off | Secondo motore, indipendente da axe: IBM Equal Access sullo stesso stato di ogni vista, con confronto per criterio WCAG. Senza gate, salvo `--fail-on-equal-access` |
 | `--no-contrast-estimate` | flag | — | Niente stima del contrasto sui testi da verificare (attiva di default, al massimo `contrastEstimateMax` per vista) |
+| `--contrast-estimate-confirms` / `--no-contrast-estimate-confirms` | flag | — | I contrasti da verificare stimati conformi su tutto lo sfondo passano fra i confermati dalla stima (spenta di default) |
 | `--no-screenshots` | flag | — | Niente screenshot delle occorrenze (attivi di default, al massimo `screenshotsMax` per vista) |
 | `--fail-on <sev>` | `critical`\|`serious`\|`moderate`\|`minor`\|`none` | `serious` | Gate axe: fallisce se esistono violazioni ≥ gravità |
 | `--fail-on-equal-access` | flag | off | Gate del secondo motore: fallisce se IBM Equal Access trova violazioni o non riesce a girare su una vista |

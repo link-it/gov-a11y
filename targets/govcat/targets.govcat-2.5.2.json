@@ -30,6 +30,8 @@
     "lighthouseLocalStorage": true,
     "flowSkipRetry": true,
     "screenshotsMax": 20,
+    "contrastEstimateConfirms": true,
+    "$contrastEstimateConfirmsNote": "I contrasti che i motori lasciano da verificare (sfondo con sovrapposizioni, pseudo-elementi, immagini) e che la stima sui pixel misura sopra soglia su tutto lo sfondo passano fra i confermati: restano nel report della vista con la misura.",
     "failOnEqualAccess": true,
     "failOnHttpError": true,
     "failOnSkipped": true

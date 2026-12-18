@@ -28,6 +28,7 @@ defaults:
   screenshotsMax: 20          # immagini al massimo per vista
   contrastEstimate: true      # stima del contrasto sui pixel dei testi da verificare (senza gate)
   contrastEstimateMax: 40     # testi misurati al massimo per vista
+  contrastEstimateConfirms: false  # i contrasti da verificare stimati conformi passano fra i confermati
   mouseOnly: true            # segnala i comandi con gestore del clic non raggiungibili da tastiera
   mouseOnlyIgnore: null       # selettore CSS con le eccezioni dell'APPLICAZIONE (niente di specifico nel tool)
   mouseOnlyMax: 40            # quanti elencarne per vista nel report (il conteggio resta completo)

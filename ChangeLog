@@ -6,6 +6,13 @@
 	dalla console (link-it/govpay-console#64) perché la console-api non le espone: nella pipeline
 	3.10.x i tre flussi venivano saltati e il controllo del perimetro risultava incompleto. Il target
 	resta identico a ci/a11y/targets.json della console.
+	Nuova opzione contrastEstimateConfirms (spenta di default, attiva nel target GovCat 2.5.2): i
+	contrasti da verificare che la stima misura conformi su tutto lo sfondo passano fra i confermati,
+	con la misura nel report. Testo troncato (1.4.12): ignorati i testi fuori dal documento (link
+	"salta al contenuto") e conta solo l'asse che nasconde (liste a scorrimento verticale). XPath di
+	IBM con radice /html[2] riportati a /html[1]. Registro dei falsi positivi di GovCat: 8 voci IBM
+	motivate (tipografia fluida, tastiera di fasi e ng-select, checkbox indipendenti, pulsanti con
+	icona, moduli in sola lettura, aree di testo con label for).
 
 2026-12-17  Alfonso Tatarelli <a.tatarelli@gmail.com>
 

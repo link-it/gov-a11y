@@ -311,6 +311,25 @@ const gruppiCc = M.contrastiPerComponente([
 ]);
 eq(gruppiCc.map(g => [g.componente, g.esito, g.viste.length, g.occorrenze, g.motori.join('+')]), [['a.chip > span.num', 'non conforme', 2, 2, 'axe+IBM'], ['span.hint', 'conforme', 1, 1, 'axe']], 'stime per componente: sotto soglia prima; lo stesso elemento visto dai due motori conta una volta');
 
+// Contrasti da verificare chiusi dalla stima: solo i conformi su tutto lo sfondo
+{
+  const parziale = { ...stimaB, esito: 'parziale' }, nonStimabile = { componente: 'x', errore: 'testo fuori dalla vista' };
+  const incomplete = [
+    { id: 'color-contrast', nodes: [nodoCc(stimaB), nodoCc(stimaA), nodoCc(parziale), nodoCc(nonStimabile), { target: ['senza-stima'] }] },
+    { id: 'color-contrast', nodes: [nodoCc(stimaB)] },                     // tutti chiusi: la regola sparisce
+    { id: 'aria-prohibited-attr', nodes: [nodoCc(stimaB)] },               // non di contrasto: resta
+  ];
+  const ea = { violazioni: [{ regola: 'text_contrast_sufficient', contrasto: stimaB }],
+    daVerificare: [{ regola: 'text_contrast_sufficient', xpath: '/a', snippet: '<a>', contrasto: stimaB }, { regola: 'text_contrast_sufficient', xpath: '/b', contrasto: stimaA }, { regola: 'style_color_misuse', contrasto: stimaB }] };
+  const c = M.confermaDallaStima(incomplete, ea);
+  eq(c.incomplete.map(v => [v.id, v.nodes.length]), [['color-contrast', 4], ['aria-prohibited-attr', 1]], 'axe: escono solo i conformi; parziale, sotto soglia, non stimabile e senza stima restano');
+  eq(c.equalAccess.daVerificare.map(x => x.xpath || x.regola), ['/b', 'style_color_misuse'], 'IBM: esce il contrasto conforme fra i da verificare; le altre regole restano');
+  eq(c.equalAccess.violazioni.length, 1, 'IBM: le violazioni non si toccano');
+  eq(c.confermati.map(x => x.motore), ['axe', 'axe', 'IBM'], 'confermati con il motore di provenienza');
+  eq(incomplete[0].nodes.length, 5, 'funzione pura: gli argomenti non cambiano');
+  eq(M.confermaDallaStima(null, null).incomplete, [], 'senza casi da verificare né secondo motore');
+}
+
 // Casi da verificare di IBM sul fuoco confermati dal percorso col Tab
 {
   const caso = (regola, xpath) => ({ regola, xpath, messaggio: 'm', snippet: '<a>', wcag: ['2.4.7'] });

@@ -31,6 +31,87 @@
       "verification": "Riprodotto il 26/11/2026 nel Docker locale (lorenzo.gestore, /utenti/new, campi toccati come nel passo toccaCampi, finestra 1280x720): il campo ha top -17 px nella finestra, mentre il contenitore a scorrimento comincia sotto l'intestazione fissa di 48 px; gli unici pulsanti vicini secondo IBM sono #organization-switcher e il menu utente dell'intestazione.",
       "author": "alfonso.tatarelli@link.it",
       "expires": "2027-11-26"
+    },
+    {
+      "id": "tipografia-fluida-bootstrap-ibm",
+      "engine": "equalAccess",
+      "rule": "style_viewport_resizable",
+      "selector": "link[rel=\"stylesheet\"]",
+      "reason": "IBM chiede di verificare ogni foglio di stile che usa unità del viewport nelle dimensioni del testo. In GovCat sono solo le dimensioni fluide di Bootstrap 5 (RFS: h1-h4, legend, .display-*, .fs-1..4, nella forma calc(<rem> + <vw>)) e dei titoli Markdown di gitlab-ui (calc(<rem> + k * (100vw - 768px) / 27), con un massimo in rem): la parte in rem segue lo zoom del browser, quindi il testo si ingrandisce fino al 200% e oltre. L'unica dimensione solo in viewport (la scritta di ambiente, 25vmin) è stata portata in rem.",
+      "verification": "Foglio servito da http://localhost:6200/styles.css il 18/12/2026: tutte le regole font-size/line-height con vw sono calc() con una parte in rem. Misura con Chromium (zoom Z su finestra di 1280 px = viewport 1280/Z px CSS e deviceScaleFactor Z): h1-h4, legend e .display-1 si ingrandiscono esattamente quanto lo zoom (GovCat li fissa in rem); .fs-1 e .display-6 arrivano a 1,58x con lo zoom al 200% e a 2,13x al 300%, .fs-4 a 1,86x e 2,71x. Il 200% si raggiunge entro lo zoom massimo del browser (500%).",
+      "author": "alfonso.tatarelli@link.it",
+      "expires": "2027-12-18"
+    },
+    {
+      "id": "tastiera-fasi-wizard-ibm",
+      "engine": "equalAccess",
+      "rule": "aria_keyboard_handler_exists",
+      "selector": ".gstepper[role=\"tablist\"]",
+      "reason": "Barra delle fasi del wizard (servizio e adesione): IBM non vede i gestori registrati da Angular e chiede di verificare che il tablist si usi da tastiera. Una sola fase è raggiungibile col Tab (quella visualizzata), le frecce sinistra e destra, Home e Fine spostano il focus fra le fasi attivabili, Invio e Spazio aprono la fase (pulsanti nativi).",
+      "verification": "Codice di GovCat (branch sprint-v2.5.2-a11y-ibm): wizard-fasi-bar.component.html (keydown sul tablist, tabindex 0 solo su isTabStop) e utils/tablist-keyboard.ts, coperto da tablist-keyboard.spec.ts (frecce in ciclo, Home, Fine, fasi disabilitate saltate, altri tasti non intercettati). Da riprovare con la tastiera fra le verifiche manuali.",
+      "author": "alfonso.tatarelli@link.it",
+      "expires": "2027-12-18"
+    },
+    {
+      "id": "tastiera-ng-select-ibm",
+      "engine": "equalAccess",
+      "rule": "aria_keyboard_handler_exists",
+      "selector": "ng-select input[role=\"combobox\"]",
+      "reason": "Campo di ricerca dei select di ng-select: IBM chiede di verificare che il combobox si usi da tastiera. La gestione è della libreria, sull'elemento ng-select che contiene il campo: frecce su e giù per scorrere le opzioni, Invio e Spazio per aprire e scegliere, Esc per chiudere, Tab per uscire, Backspace per togliere il valore.",
+      "verification": "Codice di @ng-select/ng-select 21.4.0 usato da GovCat (fesm2022/ng-select-ng-select.mjs): host listener keydown -> handleKeyDown, con i casi ArrowDown, ArrowUp, Space, Enter, Tab, Esc e Backspace. Riscontrato sui select dei filtri delle verifiche e del modulo del servizio (scansione del 18/12/2026).",
+      "author": "alfonso.tatarelli@link.it",
+      "expires": "2027-12-18"
+    },
+    {
+      "id": "checkbox-selezione-righe-ibm",
+      "engine": "equalAccess",
+      "rule": "input_checkboxes_grouped",
+      "selector": "input.js-notification-bulk-action-check-item",
+      "reason": "Casella di selezione di una riga negli elenchi (adesioni, servizi, notifiche) per le azioni su più elementi: ogni casella seleziona la propria riga ed è indipendente dalle altre, con l'etichetta nascosta \"Seleziona riga\" nella stessa label. Non formano un gruppo di opzioni da raggruppare con fieldset.",
+      "verification": "Template di GovCat: adesioni.component.html e servizi.component.html (label con input e span.sr-only APP.LABEL.SelectRow), notifications.component.html. Riscontrato nell'elenco delle adesioni (scansione del 18/12/2026).",
+      "author": "alfonso.tatarelli@link.it",
+      "expires": "2027-12-18"
+    },
+    {
+      "id": "checkbox-flag-indipendenti-ibm",
+      "engine": "equalAccess",
+      "rule": "input_checkboxes_grouped",
+      "selector": "#deprecato, #includi_domini_deprecati, #selfReferente, #skip_collaudo, #package",
+      "reason": "Caselle singole, ognuna con la propria etichetta e senza altre caselle collegate nella stessa sezione: Deprecato (dati del dominio), Includi i domini deprecati (filtro della scelta del dominio), Sono io il referente (referente dell'adesione), Salta il collaudo e Package (dati del servizio). I flag collegati fra loro (opzioni di adesione del servizio e del dominio, ruolo dell'organizzazione) sono raggruppati con role=\"group\" e il titolo della sezione.",
+      "verification": "Template di GovCat (branch sprint-v2.5.2-a11y-ibm): dominio-details, servizio-create-wizard, adesione-create, adesione-details, servizio-info-form. Riscontrato su servizi-new, domini-new, dettaglio e modifica del dominio, fase 1 del wizard del servizio (scansione del 18/12/2026).",
+      "author": "alfonso.tatarelli@link.it",
+      "expires": "2027-12-18"
+    },
+    {
+      "id": "pulsanti-icona-nome-ibm",
+      "engine": "equalAccess",
+      "rule": "input_label_visible",
+      "cause": "potential_no_label",
+      "selector": "button[aria-label]",
+      "reason": "Pulsanti con sola icona (azioni, menu Altre azioni, svuota ricerca, aiuto, modifica): IBM li tratta come campi senza etichetta visibile. L'etichetta visibile di un comando con sola icona è l'icona stessa, il nome accessibile viene da aria-label (1.1.1, 4.1.2) e di norma il nome compare anche nella tooltip; 3.3.2 riguarda i campi da compilare e 2.5.3 non si applica senza testo visibile.",
+      "verification": "Esaminati i pulsanti della scansione del 18/12/2026 (Altre azioni, Modifica, Aggiungi, Rimuovi, Annulla, Mostra l'aiuto, Chiudi, Svuota la ricerca, Opzioni di ricerca, Ordinamento): aria-label in italiano; quelli in inglese (Edit, Add, Remove, Clear, Options, Sort direction, Close, Search) sono stati tradotti nel branch sprint-v2.5.2-a11y-ibm.",
+      "author": "alfonso.tatarelli@link.it",
+      "expires": "2027-12-18"
+    },
+    {
+      "id": "modulo-sola-lettura-senza-invio-ibm",
+      "engine": "equalAccess",
+      "rule": "form_submit_button_exists",
+      "selector": "form.form-readonly",
+      "reason": "Dettagli in sola lettura (organizzazione, client, proprietà personalizzate e simili): il form mostra i valori senza campi modificabili e il pulsante Salva compare solo in modifica (classe form-readonly quando _isEdit è falso). Non c'è niente da inviare, quindi non serve un pulsante di invio.",
+      "verification": "Template di GovCat: [class.form-readonly]=\"!_isEdit\" su organizzazione-details, client-details, custom-properties e sugli altri dettagli; i pulsanti di invio stanno dentro @if (_isEdit). Riscontrato sui dettagli della scansione del 18/12/2026.",
+      "author": "alfonso.tatarelli@link.it",
+      "expires": "2027-12-18"
+    },
+    {
+      "id": "aree-di-testo-etichetta-for-ibm",
+      "engine": "equalAccess",
+      "rule": "input_label_visible",
+      "selector": "textarea#descrizione, textarea#descrizione_sintetica, textarea#note, textarea[id^=\"note-\"]",
+      "reason": "Aree di testo delle descrizioni e delle note (gruppo, client, utente, servizio, API): hanno un'etichetta visibile collegata con <label for>. La regola IBM accetta un'etichetta associata con for solo per input e button: per una textarea passa solo con testo interno, title o aria-labelledby, quindi chiede la verifica anche quando l'etichetta c'è (con il motivo potential_no_label, o potential_placeholder_only se c'è anche un segnaposto).",
+      "verification": "Codice della regola input_label_visible in accessibility-checker-engine 4.0.34 (ace-debug.js): il passaggio con nameFrom 'label' è dentro la condizione nodeName === 'input' || nodeName === 'button'. Pagina reale il 18/12/2026 (Docker locale, lorenzo.gestore): su /gruppi/new, /client/new, /utenti/new e /servizi/new/wizard ogni textarea ha un solo elemento con quel id e un label[for] visibile (Descrizione, Descrizione sintetica, Note, Descrizione estesa); nei template del dettaglio API la nota dell'autenticazione ha [for]=\"'note-' + authIndex\".",
+      "author": "alfonso.tatarelli@link.it",
+      "expires": "2027-12-18"
     }
   ]
 }
